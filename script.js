@@ -1931,12 +1931,33 @@ let lastQuizResultData = null;
 let quizStartTime = null;
 let quizTimerInterval = null;
 // let currentNotesProblemId = null; // duplicate declaration removed
+// Keyboard shortcuts for quiz answers (keys 1-4)
+function handleQuizKeydown(e) {
+  const modal = document.getElementById("quizModal");
+  if (!modal || !modal.classList.contains("active")) return; // modal visible nahi hai toh ignore
+
+  const key = e.key;
+  let answerIndex = null;
+  if (key === '1') answerIndex = 0;
+  else if (key === '2') answerIndex = 1;
+  else if (key === '3') answerIndex = 2;
+  else if (key === '4') answerIndex = 3;
+
+  if (answerIndex !== null) {
+    e.preventDefault(); // prevent typing '1' in any input field
+    // selectQuizAnswer is already defined – it takes index
+    if (typeof selectQuizAnswer === 'function') {
+      selectQuizAnswer(answerIndex);
+    }
+  }
+}
 
 function openQuizModal() {
   try {
     const modal = document.getElementById("quizModal");
     if (modal) {
       modal.classList.add("active");
+      window.addEventListener('keydown', handleQuizKeydown);
     } else {
       console.error("Quiz modal element not found");
     }
@@ -1949,6 +1970,7 @@ function closeQuizModal() {
   try {
     const modal = document.getElementById("quizModal");
     if (modal) modal.classList.remove("active");
+      window.removeEventListener('keydown', handleQuizKeydown);
 
     // Hide old quiz result
     const resultEl = document.getElementById("topicQuizResult");
